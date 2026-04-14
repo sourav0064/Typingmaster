@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Master - Free Typing Test</title>
+    <meta name="description" content="Take a free typing test and improve your speed with Typing Master.">
+    <style>
+        :root {
+            --primary: #0056b3;
+            --primary-hover: #004494;
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --nav-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #dddddd;
+            --correct: #28a745;
+            --wrong: #dc3545;
+        }
+        [data-theme="dark"] {
+            --primary: #4dabf7;
+            --primary-hover: #3bc9db;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --nav-bg: #1e1e1e;
+            --card-bg: #1e1e1e;
+            --border-color: #333333;
+            --correct: #4caf50;
+            --wrong: #f44336;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); transition: background 0.3s, color 0.3s; line-height: 1.6; }
+        a { text-decoration: none; color: var(--text-color); }
+        ul { list-style: none; }
+        
+        header { background: var(--nav-bg); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; max-width: 1200px; margin: auto; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links li a { font-weight: 500; transition: color 0.2s; cursor: pointer; }
+        .nav-links li a:hover { color: var(--primary); }
+        .btn { background: var(--primary); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+        .btn:hover { background: var(--primary-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; min-height: 60vh; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .ad-placeholder { background: var(--border-color); color: var(--text-color); text-align: center; padding: 1rem; margin: 1rem 0; border-radius: 4px; font-size: 0.9rem; }
+        
+        .hero { text-align: center; padding: 4rem 1rem; background: var(--nav-bg); border-radius: 8px; margin-bottom: 2rem; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; color: var(--primary); }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+        .hero-btns { display: flex; gap: 1rem; justify-content: center; }
+        
+        .test-controls { display: flex; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem; }
+        .test-controls select { padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); }
+        .typing-area { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 2rem; font-size: 1.2rem; line-height: 1.8; margin-bottom: 1rem; position: relative; }
+        .text-display { margin-bottom: 1rem; user-select: none; max-height: 140px; overflow: hidden; position: relative; }
+        .text-display span { padding: 0 2px; border-radius: 2px; }
+        .text-display span.correct { color: var(--correct); background: rgba(40, 167, 69, 0.1); }
+        .text-display span.wrong { color: var(--wrong); background: rgba(220, 53, 69, 0.1); text-decoration: underline; }
+        .text-display span.active { background: var(--border-color); }
+        .input-box { width: 100%; padding: 1rem; font-size: 1.2rem; border: 2px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-color); }
+        .input-box:focus { border-color: var(--primary); outline: none; }
+        .stats-bar { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; background: var(--nav-bg); padding: 1rem; border-radius: 4px; }
+        
+        .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 2rem; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .result-item { padding: 1.5rem; background: var(--nav-bg); border-radius: 8px; }
+        .result-item h3 { font-size: 2rem; color: var(--primary); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--nav-bg); font-weight: 600; }
+        
+        .form-group { margin-bottom: 1rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; }
+        .form-group input { width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-color); }
+        
+        /* Certificate Styles */
+        .certificate-preview { 
+            background: #fff; 
+            color: #333; 
+            text-align: center; 
+            position: relative; 
+            margin: 2rem auto;
+            max-width: 800px;
+            padding: 15px;
+            /* Outer thick blue border */
+            background-color: #1a4b96;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .cert-inner-bg {
+            background: #fff;
+            padding: 10px;
+            height: 100%;
+        }
+        .cert-inner-border {
+            /* Inner thin blue border */
+            border: 2px solid #1a4b96;
+            padding: 3rem 4rem;
+            height: 100%;
+            background: #fff;
+        }
+        .cert-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            color: #1a4b96;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .cert-logo-icon {
+            background: #1a4b96;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: sans-serif;
+        }
+        .cert-title { 
+            font-size: 3.5rem; 
+            margin-bottom: 0; 
+            font-family: 'Georgia', serif; 
+            color: #1a4b96;
+            line-height: 1.1;
+        }
+        .cert-subtitle {
+            font-size: 2.5rem; 
+            margin-bottom: 2rem; 
+            font-family: 'Georgia', serif; 
+            color: #334155;
+        }
+        .cert-text-small {
+            font-size: 1.1rem;
+            color: #475569;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+        .cert-name { 
+            font-size: 3rem; 
+            font-weight: bold; 
+            color: #1e293b; 
+            border-bottom: 2px solid #cbd5e1; 
+            display: inline-block; 
+            min-width: 400px; 
+            margin: 1rem 0 2rem; 
+            padding-bottom: 0.5rem;
+            font-family: 'Georgia', serif;
+        }
+        .cert-wpm-huge {
+            font-size: 5rem;
+            font-weight: 800;
+            color: #3b823e; /* Green color from image */
+            margin: 1.5rem 0;
+            font-family: 'Arial', sans-serif;
+        }
+        .cert-date-line {
+            margin-top: 3rem;
+            border-bottom: 2px solid #cbd5e1;
+            display: inline-block;
+            min-width: 250px;
+            padding-bottom: 0.5rem;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .cert-footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #1a4b96;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .cert-footer::before, .cert-footer::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #cbd5e1;
+            max-width: 150px;
+        }
+        
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-content { display: none; position: absolute; background-color: var(--nav-bg); min-width: 180px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1; border: 1px solid var(--border-color); border-radius: 4px; }
+        .dropdown-content a { color: var(--text-color); padding: 12px 16px; text-decoration: none; display: block; cursor: pointer; font-size: 0.95rem; }
+        .dropdown-content a:hover { background-color: var(--border-color); color: var(--primary); }
+        .dropdown:hover .dropdown-content { display: block; }
+        
+        /* Fix for Hindi and Bengali text rendering */
+        .text-display span { padding: 0 1px; border-radius: 2px; display: inline-block; white-space: pre-wrap; }
+        
+        .blind-mode span.correct { color: inherit; background: transparent; }
+        .blind-mode span.wrong { color: inherit; background: transparent; text-decoration: none; }
+        
+        /* Footer Styles */
+        .site-footer { background-color: var(--nav-bg); border-top: 1px solid var(--border-color); padding: 3rem 1rem 1rem; margin-top: 3rem; text-align: left; }
+        .footer-container { display: flex; flex-wrap: wrap; justify-content: space-between; max-width: 1200px; margin: 0 auto; gap: 2rem; }
+        .footer-col { flex: 1; min-width: 200px; }
+        .footer-col h3 { color: var(--primary); margin-bottom: 1.2rem; font-size: 1.2rem; }
+        .footer-col ul { list-style: none; padding: 0; }
+        .footer-col ul li { margin-bottom: 0.8rem; }
+        .footer-col ul li a { color: var(--text-color); text-decoration: none; cursor: pointer; transition: color 0.2s; }
+        .footer-col ul li a:hover { color: var(--primary); }
+        .footer-bottom { text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); font-size: 0.9rem; color: #888; }
+
+        /* FAQ Accordion Styles */
+        .faq-container { max-width: 800px; margin: 4rem auto 2rem; text-align: left; }
+        .faq-container h2 { text-align: center; margin-bottom: 2.5rem; font-size: 2.2rem; color: var(--text-color); }
+        .faq-item { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .faq-question { width: 100%; text-align: left; padding: 1.5rem; background: none; border: none; font-size: 1.2rem; font-weight: bold; color: var(--text-color); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: color 0.2s; }
+        .faq-question:hover { color: var(--primary); }
+        .faq-answer { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; color: var(--text-color); opacity: 0.8; line-height: 1.6; }
+        .faq-item.active .faq-answer { padding: 0 1.5rem 1.5rem; max-height: 500px; }
+        .faq-icon { font-size: 1.5rem; transition: transform 0.3s ease; color: var(--primary); }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: var(--nav-bg); padding: 1rem 0; border-bottom: 1px solid var(--border-color); }
+            .nav-links.show { display: flex; }
+            .menu-toggle { display: block; font-size: 1.5rem; cursor: pointer; }
+        }
+        @media (min-width: 769px) {
+            .menu-toggle { display: none; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">Typing Master</div>
+            <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a onclick="showSection('home')">Home</a></li>
+                <li><a onclick="showSection('test')">Typing Test</a></li>
+                <li class="dropdown">
+                    <a class="dropbtn" style="cursor:pointer;">Typing Style ▾</a>
+                    <div class="dropdown-content">
+                        <a onclick="setTypingStyle('easy')">Easy</a>
+                        <a onclick="setTypingStyle('medium')">Medium</a>
+                        <a onclick="setTypingStyle('hard')">Hard</a>
+                        <a onclick="setTypingStyle('story')">Story</a>
+                        <a onclick="setTypingStyle('paragraph')">Paragraph</a>
+                        <a onclick="setTypingStyle('benchmark')">Benchmark (2 min)</a>
+                        <a onclick="showSection('certificate')">Certificate</a>
+                        <a onclick="setTypingStyle('tricky')">Tricky Spelling</a>
+                        <a onclick="setTypingStyle('blind')">Blind Typing</a>
+                    </div>
+                </li>
+                <li><a onclick="showSection('certificate')">Certificate</a></li>
+                <li><a onclick="showSection('history')">History</a></li>
+                <li><a onclick="showSection('leaderboard')">Leaderboard</a></li>
+                <li><a onclick="toggleSound()" id="soundToggle" style="cursor:pointer;" title="Toggle Sound">🔊</a></li>
+                <li><a onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</a></li>
+                <li id="authLinks">
+                    <a onclick="showSection('login')" class="btn btn-outline" style="margin-right:0.5rem;">Login</a>
+                    <a onclick="showSection('signup')" class="btn">Sign Up</a>
+                </li>
+                <li id="userProfile" style="display:none; font-weight:bold; color:var(--primary);">
+                    <span id="displayUsername"></span> | <a onclick="logoutFirebase()" style="cursor:pointer; font-weight:normal;">Logout</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="ad-placeholder">Advertisement Space (Top)</div>
+
+        <div id="home" class="section active">
+            <div class="hero">
+                <h1>Take a Free Typing Test and Improve Your Speed</h1>
+                <p>Check your Words Per Minute (WPM) and accuracy in seconds. Practice daily to become a typing master.</p>
+                <div class="hero-btns">
+                    <button class="btn" onclick="showSection('test')">Start Typing Test</button>
+                    <button class="btn btn-outline" onclick="showSection('certificate')">Get Certificate</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Why Typing Master?</h2>
+                <p style="margin-top:1rem;">We offer a clean, distraction-free environment to test and improve your typing skills. Track your progress over time, climb the leaderboard, and earn certificates to prove your speed.</p>
+            </div>
+            
+            <div class="faq-container">
+                <h2>Frequently Asked Questions</h2>
+                
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        How is WPM calculated? <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>WPM (Words Per Minute) is calculated by dividing the total number of characters typed correctly by 5 (the average word length), and then dividing by the time in minutes. This is the standard method used by professional typing tests worldwide.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        How do I get a certificate? <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>You need to complete a typing test of at least 5 minutes. After completing the test, go to the Certificate section, enter your name, and generate your official certificate which you can download and share.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        What is Blind Typing? <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>In Blind Typing mode, the text you type will not be highlighted with green or red colors. This forces you to rely entirely on your muscle memory without visual feedback, which is excellent for advanced practice.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        What is Benchmark mode? <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Benchmark mode is a standard 2-minute test designed to accurately measure your typing speed and compare it against average typing speeds. It's the best way to track your true progress over time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="test" class="section">
+            <div class="test-controls">
+                <div>
+                    <label>Language: </label>
+                    <select id="langSelect" onchange="handleLangChange()">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="bn">Bengali</option>
+                        <option value="custom">Custom Text</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Time: </label>
+                    <select id="timeSelect" onchange="initTest()">
+                        <option value="30">30 sec</option>
+                        <option value="60" selected>60 sec</option>
+                        <option value="180">3 min</option>
+                        <option value="300">5 min</option>
+                        <option value="600">10 min</option>
+                        <option value="1800">30 min</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="customTextContainer" style="display:none; width: 100%; margin-bottom: 1rem;">
+                <textarea id="customTextInput" rows="3" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);" placeholder="Paste your custom text here..."></textarea>
+                <button class="btn" style="margin-top: 0.5rem;" onclick="startCustomTest()">Use Custom Text</button>
+            </div>
+            
+            <div class="stats-bar">
+                <div>Time: <span id="timeLeft">60</span>s</div>
+                <div>WPM: <span id="liveWpm">0</span></div>
+            </div>
+
+            <div class="typing-area">
+                <div class="text-display" id="textDisplay"></div>
+                <input type="text" class="input-box" id="typeInput" placeholder="Start typing here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="initTest()">Restart Test</button>
+            </div>
+        </div>
+
+        <div id="result" class="section">
+            <div class="card">
+                <h2>Test Completed!</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <h3 id="resWpm">0</h3>
+                        <p>WPM</p>
+                    </div>
+                    <div class="result-item">
+                        <h3 id="resAcc">0%</h3>
+                        <p>Accuracy</p>
+                    </div>
+                    <div class="result-item">
+                        <h3 id="resErr">0</h3>
+                        <p>Errors</p>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; display:flex; gap:1rem; justify-content:center;">
+                    <button class="btn" onclick="showSection('test'); initTest();">Try Again</button>
+                    <button class="btn btn-outline" onclick="showSection('certificate')">Get Certificate</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="certificate" class="section">
+            <div class="card">
+                <h2>Your Typing Certificate</h2>
+                <p>Enter your name to generate your official typing certificate.</p>
+                <div class="form-group" style="max-width: 400px; margin: 1rem auto;">
+                    <input type="text" id="certName" placeholder="Enter your full name">
+                </div>
+                <button class="btn" onclick="generateCertificate()">Generate Certificate</button>
+                
+                <div id="certPreview" class="certificate-preview" style="display:none;">
+                    <div class="cert-inner-bg">
+                        <div class="cert-inner-border">
+                            <div class="cert-logo">
+                                <span class="cert-logo-icon">T<span style="font-weight:normal">M</span></span> Typing Master
+                            </div>
+                            <h2 class="cert-title">Certificate</h2>
+                            <h3 class="cert-subtitle">of Achievement</h3>
+                            
+                            <p class="cert-text-small">This certifies that</p>
+                            
+                            <div class="cert-name" id="certDisplayName">John Doe</div>
+                            
+                            <p class="cert-text-small">has successfully completed the typing test with a speed of</p>
+                            
+                            <div class="cert-wpm-huge"><span id="certWpm">0</span> WPM</div>
+                            
+                            <p class="cert-text-small">with an accuracy of <span id="certAcc">0</span>% and excellent performance.</p>
+                            
+                            <div class="cert-date-line" id="certDate">04/22/2024</div>
+                            
+                            <div class="cert-footer">Issued by Typing Master</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="downloadCertBtn" class="btn" style="display:none; margin-top: 1rem;" onclick="downloadCertificate()">Download Certificate</button>
+            </div>
+        </div>
+
+        <div id="history" class="section">
+            <div class="card">
+                <h2>Your Test History</h2>
+                <div style="overflow-x: auto;">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>WPM</th>
+                                <th>Accuracy</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="leaderboard" class="section">
+            <div class="card">
+                <h2>Global Leaderboard</h2>
+                <div style="overflow-x: auto;">
+                    <table id="leaderboardTable">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>User</th>
+                                <th>WPM</th>
+                                <th>Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="login" class="section">
+            <div class="card" style="max-width: 400px; margin: auto;">
+                <h2>Login</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="loginUser" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPass" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Login</button>
+                    <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="loginWithGoogle()">Sign in with Google</button>
+                </form>
+                <p style="margin-top: 1rem;">Don't have an account? <a onclick="showSection('signup')" style="color:var(--primary); cursor:pointer;">Sign up</a></p>
+            </div>
+        </div>
+
+        <div id="signup" class="section">
+            <div class="card" style="max-width: 400px; margin: auto;">
+                <h2>Sign Up</h2>
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="signupUser" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPass" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Sign Up</button>
+                    <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="loginWithGoogle()">Sign in with Google</button>
+                </form>
+                <p style="margin-top: 1rem;">Already have an account? <a onclick="showSection('login')" style="color:var(--primary); cursor:pointer;">Login</a></p>
+            </div>
+        </div>
+
+        <div id="faqs" class="section">
+            <div class="card">
+                <h2>Frequently Asked Questions</h2>
+                <div style="text-align: left; margin-top: 2rem;">
+                    <h3 style="color: var(--primary);">How is WPM calculated?</h3>
+                    <p style="margin-bottom: 1.5rem;">WPM (Words Per Minute) is calculated by dividing the total number of characters typed correctly by 5 (the average word length), and then dividing by the time in minutes.</p>
+                    
+                    <h3 style="color: var(--primary);">How do I get a certificate?</h3>
+                    <p style="margin-bottom: 1.5rem;">You need to complete a typing test of at least 5 minutes. After completing the test, go to the Certificate section, enter your name, and generate your official certificate.</p>
+                    
+                    <h3 style="color: var(--primary);">What is Blind Typing?</h3>
+                    <p style="margin-bottom: 1.5rem;">In Blind Typing mode, the text you type will not be highlighted with green or red colors. This forces you to rely entirely on your muscle memory without visual feedback.</p>
+
+                    <h3 style="color: var(--primary);">What is Benchmark mode?</h3>
+                    <p>Benchmark mode is a standard 2-minute test designed to accurately measure your typing speed and compare it against average typing speeds.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="ad-placeholder">Advertisement Space (Bottom)</div>
+
+        <div id="howto" class="section">
+            <div class="card">
+                <h2>How To Use Typing Master</h2>
+                <div style="text-align: left; margin-top: 2rem;">
+                    <h3 style="color: var(--primary);">Getting Started</h3>
+                    <p style="margin-bottom: 1.5rem;">Select your preferred language and typing style from the navigation bar. Choose the test duration (e.g., 60 seconds, 5 minutes). Click on the text box and start typing the highlighted text.</p>
+                    <h3 style="color: var(--primary);">Typing Modes</h3>
+                    <p style="margin-bottom: 1.5rem;">We offer various modes like Benchmark, Blind Typing, and Tricky Spelling to help you improve different aspects of your typing skills.</p>
+                    <h3 style="color: var(--primary);">Certificates</h3>
+                    <p>Complete a 5-minute test to unlock your personalized certificate! You can download it and share it with your friends.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="about" class="section">
+            <div class="card">
+                <h2>About Us</h2>
+                <div style="text-align: left; margin-top: 2rem;">
+                    <p style="margin-bottom: 1.5rem;">Welcome to Typing Master! We are dedicated to providing the best typing practice experience. Whether you are a beginner looking to learn touch typing or a professional aiming to increase your Words Per Minute (WPM), our platform offers the tools you need.</p>
+                    <p>Our goal is to make typing practice fun, accessible, and highly effective for everyone.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="contact" class="section">
+            <div class="card">
+                <h2>Contact Us / Feedback / Inquiry</h2>
+                <div style="text-align: left; margin-top: 2rem;">
+                    <p style="margin-bottom: 1.5rem;">We would love to hear from you! Whether you have feedback, a feature request, or any other inquiry, please feel free to reach out to us directly via email.</p>
+                    <div style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                        <h3 style="margin-bottom: 0.5rem;">Email Us At:</h3>
+                        <a href="mailto:itsourav33@gmail.com" style="color: var(--primary); font-size: 1.5rem; font-weight: bold; text-decoration: none;">itsourav33@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>How To</h3>
+                <ul>
+                    <li><a onclick="showSection('howto'); window.scrollTo(0,0);">Getting Started</a></li>
+                    <li><a onclick="showSection('howto'); window.scrollTo(0,0);">Typing Modes</a></li>
+                    <li><a onclick="showSection('howto'); window.scrollTo(0,0);">Certificates</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>FAQs</h3>
+                <ul>
+                    <li><a onclick="showSection('faqs'); window.scrollTo(0,0);">WPM Calculation</a></li>
+                    <li><a onclick="showSection('faqs'); window.scrollTo(0,0);">Blind Typing</a></li>
+                    <li><a onclick="showSection('faqs'); window.scrollTo(0,0);">Benchmark Mode</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>About Us</h3>
+                <ul>
+                    <li><a onclick="showSection('about'); window.scrollTo(0,0);">Our Mission</a></li>
+                    <li><a onclick="showSection('about'); window.scrollTo(0,0);">Privacy Policy</a></li>
+                    <li><a onclick="showSection('about'); window.scrollTo(0,0);">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Contact & Support</h3>
+                <ul>
+                    <li><a onclick="showSection('contact'); window.scrollTo(0,0);">Contact Us</a></li>
+                    <li><a onclick="showSection('contact'); window.scrollTo(0,0);">Feedback</a></li>
+                    <li><a onclick="showSection('contact'); window.scrollTo(0,0);">Any Inquiry</a></li>
+                    <li style="margin-top: 1rem;"><strong>Email:</strong> <a href="mailto:itsourav33@gmail.com" style="color:var(--primary);">itsourav33@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Typing Master. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        const paragraphs = {
+            en: {
+                easy: ["cat dog run jump play happy sun tree book pen", "the cat sat on the mat and the dog ran away", "a red apple is on the desk in the room", "i like to play in the park with my friends"],
+                medium: [
+                    "The quick brown fox jumps over the lazy dog. Typing fast requires practice and patience. Keep your fingers on the home row and do not look at the keyboard.",
+                    "Technology is evolving at a rapid pace. Learning to type efficiently is a crucial skill in the modern digital world. Practice daily to see improvements.",
+                    "A journey of a thousand miles begins with a single step. Start slow, focus on accuracy, and speed will naturally follow as your muscle memory develops.",
+                    "Success is not final, failure is not fatal: it is the courage to continue that counts. Every mistake you make while typing is just another opportunity to learn."
+                ],
+                hard: ["Pneumonoultramicroscopicsilicovolcanoconiosis is the longest word.", "The quick brown fox jumps over the lazy dog, but the dog didn't care!", "She sells seashells by the seashore; the shells she sells are surely seashells."],
+                tricky: ["receive weird accommodate embarrass fluorescent rhythm", "Their there they're to too two your you're its it's", "definitely separate a lot argument consensus"],
+                story: ["Once upon a time in a faraway land, there lived a wise old owl. He knew all the secrets of the forest.", "The spaceship descended slowly onto the alien planet. The crew held their breath as the doors opened."],
+                paragraph: ["Climate change is a pressing global issue. It requires immediate action from all nations to reduce carbon emissions.", "The human brain is a complex organ. It controls our thoughts, memory, emotion, touch, motor skills, vision, breathing, temperature, hunger and every process that regulates our body."]
+            },
+            hi: {
+                easy: ["एक दो तीन चार पांच छह सात आठ नौ दस", "राम घर जाता है। सीता गाना गाती है।"],
+                medium: [
+                    "तेज़ भूरी लोमड़ी आलसी कुत्ते के ऊपर से कूद जाती है। तेज़ टाइपिंग के लिए अभ्यास और धैर्य की आवश्यकता होती है।",
+                    "प्रौद्योगिकी तीव्र गति से विकसित हो रही है। आधुनिक डिजिटल दुनिया में कुशलतापूर्वक टाइप करना सीखना एक महत्वपूर्ण कौशल है।",
+                    "हजार मील की यात्रा एक ही कदम से शुरू होती है। धीमी शुरुआत करें, सटीकता पर ध्यान दें, और गति स्वाभाविक रूप से आएगी।"
+                ],
+                hard: ["अत्यधिक औद्योगिकीकरण और शहरीकरण के परिणामस्वरूप पर्यावरण प्रदूषण एक गंभीर समस्या बन गया है।", "वैश्वीकरण ने विश्व अर्थव्यवस्था को एकीकृत किया है, लेकिन इसके साथ ही असमानता भी बढ़ी है।"],
+                tricky: ["आशीर्वाद उज्ज्वल कवयित्री शृंगार संन्यासी", "अन्त्याक्षरी उपर्युक्त कुमुदिनी ज्योत्स्ना"],
+                story: ["एक समय की बात है, एक जंगल में एक शेर रहता था। वह बहुत शक्तिशाली और क्रूर था। सभी जानवर उससे डरते थे। एक दिन, एक छोटा चूहा शेर के पास आया...", "एक गाँव में एक गरीब किसान रहता था। उसके पास थोड़ी सी ज़मीन थी। वह दिन-रात मेहनत करता था, लेकिन फिर भी उसे दो वक्त की रोटी मुश्किल से मिलती थी।"],
+                paragraph: ["भारत एक विशाल और विविध देश है। यहाँ कई भाषाएँ, धर्म और संस्कृतियाँ हैं। विविधता में एकता भारत की सबसे बड़ी ताकत है।", "शिक्षा समाज के विकास के लिए बहुत महत्वपूर्ण है। यह लोगों को सशक्त बनाती है और उन्हें बेहतर जीवन जीने में मदद करती है।"]
+            },
+            bn: {
+                easy: ["এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ", "আমি ভাত খাই। সে স্কুলে যায়।"],
+                medium: [
+                    "দ্রুত বাদামী শিয়াল অলস কুকুরের উপর দিয়ে লাফ দেয়। দ্রুত টাইপ করার জন্য অনুশীলন এবং ধৈর্য প্রয়োজন।",
+                    "প্রযুক্তি দ্রুত গতিতে বিকশিত হচ্ছে। আধুনিক ডিজিটাল বিশ্বে দক্ষতার সাথে টাইপ করতে শেখা একটি গুরুত্বপূর্ণ দক্ষতা।",
+                    "হাজার মাইলের যাত্রা শুরু হয় একটি মাত্র পদক্ষেপ দিয়ে। ধীরে শুরু করুন, নির্ভুলতার দিকে মনোনিবেশ করুন।"
+                ],
+                hard: ["অতিরিক্ত শিল্পায়ন এবং নগরায়নের ফলে পরিবেশ দূষণ একটি গুরুতর সমস্যা হয়ে দাঁড়িয়েছে।", "বিশ্বায়ন বিশ্ব অর্থনীতিকে একীভূত করেছে, কিন্তু এর সাথে সাথে বৈষম্যও বৃদ্ধি পেয়েছে।"],
+                tricky: ["আকাঙ্ক্ষা উচ্ছ্বাস উজ্জ্বল সান্ত্বনা", "মুমূর্ষু শিরশ্ছেদ সলজ্জ"],
+                story: ["এক দেশে ছিল এক রাজা। তার ছিল এক অপূর্ব সুন্দরী কন্যা। রাজকন্যার হাসিতে মুক্তো ঝরত, আর কান্নায় নদী বয়ে যেত।", "এক গ্রামে বাস করত এক দরিদ্র কৃষক। তার ছিল সামান্য জমি। সে দিনরাত পরিশ্রম করত, কিন্তু তবুও তার দুবেলা খাবার জুটত না।"],
+                paragraph: ["বাংলাদেশ একটি নদীমাতৃক দেশ। এদেশের প্রকৃতি অপরূপ সুন্দর। ষড়ঋতুর এই দেশে একেক ঋতুতে প্রকৃতি একেক রূপ ধারণ করে।", "শিক্ষা সমাজের উন্নয়নের জন্য অত্যন্ত গুরুত্বপূর্ণ। এটি মানুষকে ক্ষমতায়ন করে এবং তাদের উন্নত জীবনযাপনে সাহায্য করে।"]
+            }
+        };
+
+        let timer;
+        let timeLeft = 60;
+        let maxTime = 60;
+        let isTyping = false;
+        let currentText = "";
+        let charIndex = 0;
+        let mistakes = 0;
+        let currentUser = localStorage.getItem('typingMasterUser') || null;
+        let lastWpm = 0;
+        let lastAcc = 0;
+        let lastTestTime = 0;
+        let currentTypingStyle = 'medium';
+
+        let audioCtx;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'correct') {
+                // Keyboard click sound
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, now);
+                oscillator.frequency.exponentialRampToValueAtTime(100, now + 0.03);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+                oscillator.start(now);
+                oscillator.stop(now + 0.03);
+            } else if (type === 'wrong') {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(200, now);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                oscillator.start(now);
+                oscillator.stop(now + 0.1);
+            } else if (type === 'end') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, now);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1);
+                oscillator.start(now);
+                oscillator.stop(now + 1);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').innerText = soundEnabled ? '🔊' : '🔇';
+            localStorage.setItem('soundEnabled', soundEnabled);
+        }
+
+        const textDisplay = document.getElementById('textDisplay');
+        const typeInput = document.getElementById('typeInput');
+        const timeDisplay = document.getElementById('timeLeft');
+        const wpmDisplay = document.getElementById('liveWpm');
+        const langSelect = document.getElementById('langSelect');
+        const timeSelect = document.getElementById('timeSelect');
+
+        window.onload = () => {
+            checkAuth();
+            loadTheme();
+            const savedSound = localStorage.getItem('soundEnabled');
+            if (savedSound !== null) {
+                soundEnabled = savedSound === 'true';
+                document.getElementById('soundToggle').innerText = soundEnabled ? '🔊' : '🔇';
+            }
+            initTest();
+            updateLeaderboard();
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('navLinks').classList.remove('show');
+            
+            if(id === 'history') loadHistory();
+            if(id === 'leaderboard') updateLeaderboard();
+            if(id === 'test') {
+                document.getElementById('langSelect').value = 'en';
+                handleLangChange();
+                initTest();
+            }
+        }
+
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('show');
+        }
+
+        function toggleFaq(button) {
+            const item = button.parentElement;
+            const isActive = item.classList.contains('active');
+            
+            // Close all other FAQs
+            document.querySelectorAll('.faq-item').forEach(faq => {
+                faq.classList.remove('active');
+            });
+            
+            // Toggle the clicked one
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        }
+
+        function toggleDarkMode() {
+            const body = document.body;
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+        }
+
+        function loadTheme() {
+            const theme = localStorage.getItem('theme');
+            if(theme === 'dark') document.body.setAttribute('data-theme', 'dark');
+        }
+
+        function checkAuth() {
+            if(currentUser) {
+                document.getElementById('authLinks').style.display = 'none';
+                document.getElementById('userProfile').style.display = 'block';
+                document.getElementById('displayUsername').innerText = currentUser;
+            } else {
+                document.getElementById('authLinks').style.display = 'block';
+                document.getElementById('userProfile').style.display = 'none';
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const user = document.getElementById('signupUser').value;
+            const pass = document.getElementById('signupPass').value;
+            if(localStorage.getItem('user_' + user)) {
+                alert('Username already exists!');
+                return;
+            }
+            localStorage.setItem('user_' + user, pass);
+            loginUser(user);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            if(localStorage.getItem('user_' + user) === pass) {
+                loginUser(user);
+            } else {
+                alert('Invalid credentials!');
+            }
+        }
+
+        function loginUser(user) {
+            currentUser = user;
+            localStorage.setItem('typingMasterUser', user);
+            checkAuth();
+            showSection('home');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('typingMasterUser');
+            checkAuth();
+            showSection('home');
+        }
+
+        function setTypingStyle(style) {
+            if (style === 'benchmark') {
+                document.getElementById('timeSelect').value = "120";
+                currentTypingStyle = 'medium';
+            } else if (style === 'blind') {
+                currentTypingStyle = 'blind';
+                document.getElementById('timeSelect').value = "60";
+            } else {
+                currentTypingStyle = style;
+                document.getElementById('timeSelect').value = "60";
+            }
+            showSection('test');
+        }
+
+        function handleLangChange() {
+            if (langSelect.value === 'custom') {
+                document.getElementById('customTextContainer').style.display = 'block';
+                // Don't auto-init test, let user input text and click the button
+            } else {
+                document.getElementById('customTextContainer').style.display = 'none';
+                initTest();
+            }
+        }
+
+        function startCustomTest() {
+            const customText = document.getElementById('customTextInput').value.trim();
+            if (!customText) {
+                alert("Please enter some text first.");
+                return;
+            }
+            initTest(customText);
+        }
+
+        function initTest(customTextOverride = null) {
+            clearInterval(timer);
+            isTyping = false;
+            charIndex = 0;
+            mistakes = 0;
+            typeInput.value = "";
+            typeInput.disabled = false;
+            
+            maxTime = parseInt(timeSelect.value);
+            timeLeft = maxTime;
+            timeDisplay.innerText = timeLeft;
+            wpmDisplay.innerText = 0;
+
+            if (currentTypingStyle === 'blind') {
+                textDisplay.classList.add('blind-mode');
+            } else {
+                textDisplay.classList.remove('blind-mode');
+            }
+
+            let charsNeeded = maxTime * 20; // Ensure enough text for the time limit (240 WPM buffer)
+
+            if (customTextOverride) {
+                currentText = customTextOverride;
+                while(currentText.length < charsNeeded) {
+                    currentText += " " + customTextOverride;
+                }
+            } else {
+                const lang = langSelect.value;
+                currentText = "";
+                if (lang === 'custom') {
+                    let baseText = document.getElementById('customTextInput').value.trim() || "Please enter custom text and click Use Custom Text.";
+                    currentText = baseText;
+                    while(currentText.length < charsNeeded) {
+                        currentText += " " + baseText;
+                    }
+                } else {
+                    const lang = langSelect.value;
+                    let texts = paragraphs[lang][currentTypingStyle] || paragraphs[lang]['medium'];
+                    if (currentTypingStyle === 'blind' || currentTypingStyle === 'benchmark') {
+                        texts = paragraphs[lang]['medium'];
+                    }
+                    while(currentText.length < charsNeeded) {
+                        let randomPara = texts[Math.floor(Math.random() * texts.length)];
+                        currentText += (currentText.length === 0 ? "" : " ") + randomPara;
+                    }
+                }
+            }
+            
+            let html = "";
+            const segmenter = new Intl.Segmenter(langSelect.value === 'custom' ? 'en' : langSelect.value, { granularity: 'grapheme' });
+            window.currentTextSegments = Array.from(segmenter.segment(currentText)).map(s => s.segment);
+            
+            for (let i = 0; i < window.currentTextSegments.length; i++) {
+                let char = window.currentTextSegments[i];
+                if (char === '<') char = '&lt;';
+                else if (char === '>') char = '&gt;';
+                else if (char === '&') char = '&amp;';
+                html += `<span>${char}</span>`;
+            }
+            textDisplay.innerHTML = html;
+            textDisplay.scrollTop = 0;
+            if (textDisplay.children.length > 0) {
+                textDisplay.children[0].classList.add("active");
+            }
+            typeInput.focus();
+        }
+
+        typeInput.addEventListener('paste', e => e.preventDefault());
+        typeInput.addEventListener('drop', e => e.preventDefault());
+
+        typeInput.addEventListener('input', () => {
+            const characters = textDisplay.children;
+            const lang = langSelect.value === 'custom' ? 'en' : langSelect.value;
+            const segmenter = new Intl.Segmenter(lang, { granularity: 'grapheme' });
+            const typedSegments = Array.from(segmenter.segment(typeInput.value)).map(s => s.segment);
+
+            if(!isTyping) {
+                timer = setInterval(updateTimer, 1000);
+                isTyping = true;
+            }
+
+            if(typedSegments.length < charIndex) {
+                while (charIndex > typedSegments.length) {
+                    charIndex--;
+                    if(characters[charIndex].classList.contains("wrong")) mistakes--;
+                    characters[charIndex].classList.remove("correct", "wrong");
+                }
+                playSound('correct');
+            } else {
+                while (charIndex < typedSegments.length && charIndex < characters.length) {
+                    let typedChar = typedSegments[charIndex];
+                    let expectedChar = window.currentTextSegments[charIndex];
+                    
+                    if(expectedChar === typedChar) {
+                        characters[charIndex].classList.add("correct");
+                        playSound('correct');
+                    } else {
+                        mistakes++;
+                        characters[charIndex].classList.add("wrong");
+                        playSound('wrong');
+                    }
+                    charIndex++;
+                }
+            }
+
+            const currentActive = textDisplay.querySelector("span.active");
+            if (currentActive) currentActive.classList.remove("active");
+
+            if(charIndex < characters.length) {
+                let activeSpan = characters[charIndex];
+                activeSpan.classList.add("active");
+                
+                const scrollPos = activeSpan.offsetTop - textDisplay.offsetTop;
+                if (scrollPos > 80) {
+                    textDisplay.scrollTop = scrollPos - 40;
+                } else {
+                    textDisplay.scrollTop = 0;
+                }
+            } else {
+                endTest();
+            }
+
+            let wpm = Math.round((((charIndex - mistakes) / 5) / (maxTime - timeLeft)) * 60);
+            wpm = wpm < 0 || !wpm || wpm === Infinity ? 0 : wpm;
+            wpmDisplay.innerText = wpm;
+        });
+
+        function updateTimer() {
+            if(timeLeft > 0) {
+                timeLeft--;
+                timeDisplay.innerText = timeLeft;
+                let wpm = Math.round((((charIndex - mistakes) / 5) / (maxTime - timeLeft)) * 60);
+                wpmDisplay.innerText = wpm < 0 || !wpm || wpm === Infinity ? 0 : wpm;
+            } else {
+                endTest();
+            }
+        }
+
+        function endTest() {
+            clearInterval(timer);
+            typeInput.disabled = true;
+            playSound('end');
+            
+            let wpm = Math.round((((charIndex - mistakes) / 5) / maxTime) * 60);
+            wpm = wpm < 0 || !wpm || wpm === Infinity ? 0 : wpm;
+            
+            let accuracy = Math.round(((charIndex - mistakes) / charIndex) * 100);
+            accuracy = accuracy < 0 || !accuracy || accuracy === Infinity ? 0 : accuracy;
+
+            lastWpm = wpm;
+            lastAcc = accuracy;
+            lastTestTime = maxTime;
+
+            document.getElementById('resWpm').innerText = wpm;
+            document.getElementById('resAcc').innerText = accuracy + "%";
+            document.getElementById('resErr').innerText = mistakes;
+
+            saveResult(wpm, accuracy, maxTime);
+            showSection('result');
+        }
+
+        function saveResult(wpm, acc, time) {
+            const date = new Date().toLocaleDateString();
+            const result = { date, wpm, acc, time };
+            
+            let history = JSON.parse(localStorage.getItem('typingHistory')) || [];
+            history.unshift(result);
+            if(history.length > 20) history.pop();
+            localStorage.setItem('typingHistory', JSON.stringify(history));
+
+            if(currentUser) {
+                let leaderboard = JSON.parse(localStorage.getItem('typingLeaderboard')) || [];
+                leaderboard.push({ user: currentUser, wpm, acc });
+                leaderboard.sort((a, b) => b.wpm - a.wpm);
+                let uniqueLeaders = [];
+                let seen = new Set();
+                for(let entry of leaderboard) {
+                    if(!seen.has(entry.user)) {
+                        seen.add(entry.user);
+                        uniqueLeaders.push(entry);
+                    }
+                }
+                localStorage.setItem('typingLeaderboard', JSON.stringify(uniqueLeaders.slice(0, 10)));
+            }
+        }
+
+        function loadHistory() {
+            const tbody = document.querySelector('#historyTable tbody');
+            const history = JSON.parse(localStorage.getItem('typingHistory')) || [];
+            tbody.innerHTML = history.length ? history.map(h => `
+                <tr>
+                    <td>${h.date}</td>
+                    <td>${h.wpm}</td>
+                    <td>${h.acc}%</td>
+                    <td>${h.time}s</td>
+                </tr>
+            `).join('') : '<tr><td colspan="4" style="text-align:center;">No history yet. Take a test!</td></tr>';
+        }
+
+        function updateLeaderboard() {
+            const tbody = document.querySelector('#leaderboardTable tbody');
+            const leaderboard = JSON.parse(localStorage.getItem('typingLeaderboard')) || [];
+            tbody.innerHTML = leaderboard.length ? leaderboard.map((l, i) => `
+                <tr>
+                    <td>#${i + 1}</td>
+                    <td>${l.user}</td>
+                    <td>${l.wpm}</td>
+                    <td>${l.acc}%</td>
+                </tr>
+            `).join('') : '<tr><td colspan="4" style="text-align:center;">No scores yet. Log in and play!</td></tr>';
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('certName').value.trim();
+            if(!name) {
+                alert("Please enter your name.");
+                return;
+            }
+            if(lastWpm === 0) {
+                alert("Please take a typing test first to get a score!");
+                showSection('test');
+                return;
+            }
+            if(lastTestTime < 60) {
+                alert("You must complete a test of at least 1 minute to generate a certificate.");
+                document.getElementById('timeSelect').value = "60";
+                showSection('test');
+                initTest();
+                return;
+            }
+            
+            document.getElementById('certDisplayName').innerText = name;
+            document.getElementById('certWpm').innerText = lastWpm;
+            document.getElementById('certAcc').innerText = lastAcc;
+            
+            // Set current date
+            const today = new Date();
+            const formattedDate = today.getDate().toString().padStart(2, '0') + '/' + 
+                                  (today.getMonth() + 1).toString().padStart(2, '0') + '/' + 
+                                  today.getFullYear();
+            document.getElementById('certDate').innerText = formattedDate;
+            
+            document.getElementById('certPreview').style.display = 'block';
+            document.getElementById('downloadCertBtn').style.display = 'inline-block';
+        }
+
+        function downloadCertificate() {
+            const btn = document.getElementById('downloadCertBtn');
+            const originalText = btn.innerText;
+            btn.innerText = "Saving to device...";
+            btn.disabled = true;
+
+            const certElement = document.getElementById('certPreview');
+            html2canvas(certElement, { scale: 2, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Typing_Master_Certificate.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error("Error generating certificate:", err);
+                alert("Failed to download certificate. Please try again.");
+                btn.innerText = originalText;
+                btn.disabled = false;
+            });
+        }
+    </script>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+      import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+      const firebaseConfig = {
+        projectId: "gen-lang-client-0439304513",
+        appId: "1:614534438149:web:c8e26b247790add8006b6c",
+        apiKey: "AIzaSyAC4VkoeFfc_JaqADL2Yh6wVfLdw29kUmM",
+        authDomain: "gen-lang-client-0439304513.firebaseapp.com",
+        storageBucket: "gen-lang-client-0439304513.firebasestorage.app",
+        messagingSenderId: "614534438149"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const provider = new GoogleAuthProvider();
+
+      window.loginWithGoogle = () => {
+          signInWithPopup(auth, provider)
+            .then((result) => {
+                const user = result.user;
+                loginUser(user.displayName || user.email);
+            }).catch((error) => {
+                if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+                    // User closed the popup, ignore the error
+                    console.log("Google Sign-In popup closed by user.");
+                    return;
+                }
+                console.error(error);
+                alert("Google Sign-In failed: " + error.message);
+            });
+      };
+
+      window.logoutFirebase = () => {
+          signOut(auth).then(() => {
+              logout();
+          });
+      };
+    </script>
+</body>
+</html>
